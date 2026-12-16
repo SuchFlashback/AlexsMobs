@@ -131,7 +131,8 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
     private int chargingTicks = 0;
     @Nullable
     private UUID blossomThrowerUUID = null;
-    private int despawnDelay = 47999;
+    private static final int DESPAWN_DELAY_MAX = 47999;
+    private int despawnDelay = DESPAWN_DELAY_MAX;
 
     protected EntityElephant(EntityType type, Level world) {
         super(type, world);
@@ -451,7 +452,11 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
     }
 
     private boolean canDespawn() {
-        return !this.isTame() && this.isTrader();
+        // Como TraderLlama.canDespawn de Minecraft: no desaparece si está atado a algo que no sea
+        // el comerciante (un jugador, una valla) ni si lo monta un jugador.
+        boolean atadoAOtro = this.isLeashed() && !(this.getLeashHolder() instanceof WanderingTrader);
+        boolean montadoPorJugador = this.getPassengers().stream().anyMatch(p -> p instanceof Player);
+        return !this.isTame() && this.isTrader() && !atadoAOtro && !montadoPorJugador;
     }
 
     private void tryDespawn() {
@@ -471,6 +476,10 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
                 }
                 this.remove(RemovalReason.DISCARDED);
             }
+        } else if (!this.isTame() && this.isTrader()) {
+            // Atado o montado: el plazo vuelve al máximo, y al soltarlo empieza de cero
+            // (la llama de Minecraft sigue donde lo dejó; decisión del organizador, 16/12).
+            this.despawnDelay = DESPAWN_DELAY_MAX;
         }
     }
 

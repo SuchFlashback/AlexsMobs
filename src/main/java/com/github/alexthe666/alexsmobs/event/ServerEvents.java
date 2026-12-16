@@ -508,7 +508,8 @@ public class ServerEvents {
         // Snow Leopard looting boost: +2 looting level (LootingLevelEvent was removed in 1.21)
         // When a snow leopard kills an entity, increase drop counts to simulate looting
         DamageSource src = event.getSource();
-        if (src != null && src.getEntity() instanceof EntitySnowLeopard) {
+        // comunidad: not for players (their drops are their own inventory, recovered from the Corpse)
+        if (src != null && src.getEntity() instanceof EntitySnowLeopard && !(event.getEntity() instanceof Player)) {
             for (ItemEntity itemEntity : event.getDrops()) {
                 ItemStack stack = itemEntity.getItem();
                 // Only increase stackable items, not equipment or special items

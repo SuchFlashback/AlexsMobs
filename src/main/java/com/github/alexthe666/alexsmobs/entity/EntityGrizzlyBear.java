@@ -279,23 +279,30 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         Item item = itemstack.getItem();
-        if(item == Items.SNOW && !this.isSnowy() && !this.level().isClientSide){
-            this.usePlayerItem(player, hand, itemstack);
-            this.permSnow = true;
-            this.setSnowy(true);
-            this.gameEvent(GameEvent.ENTITY_INTERACT);
-            this.playSound(SoundEvents.SNOW_PLACE, this.getSoundVolume(), this.getVoicePitch());
-            return InteractionResult.SUCCESS;
-        }
-        if(item instanceof ShovelItem && this.isSnowy() && !this.level().isClientSide){
-            this.permSnow = false;
-            if(!player.isCreative()){
-                if (itemstack.isDamageableItem()) itemstack.setDamageValue(itemstack.getDamageValue() + 1);
+        // Comunidad: the snow and shovel branches used to run only on the server, so the client fell through to
+        // startRiding below and believed the player was riding the bear while the server did not (stuck, unable to
+        // dismount). Both sides now stop here; the effects still happen only on the server.
+        if(item == Items.SNOW && !this.isSnowy()){
+            if (!this.level().isClientSide) {
+                this.usePlayerItem(player, hand, itemstack);
+                this.permSnow = true;
+                this.setSnowy(true);
+                this.gameEvent(GameEvent.ENTITY_INTERACT);
+                this.playSound(SoundEvents.SNOW_PLACE, this.getSoundVolume(), this.getVoicePitch());
             }
-            this.setSnowy(false);
-            this.gameEvent(GameEvent.ENTITY_INTERACT);
-            this.playSound(SoundEvents.SNOW_BREAK, this.getSoundVolume(), this.getVoicePitch());
-            return InteractionResult.SUCCESS;
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        if(item instanceof ShovelItem && this.isSnowy()){
+            if (!this.level().isClientSide) {
+                this.permSnow = false;
+                if(!player.isCreative()){
+                    if (itemstack.isDamageableItem()) itemstack.setDamageValue(itemstack.getDamageValue() + 1);
+                }
+                this.setSnowy(false);
+                this.gameEvent(GameEvent.ENTITY_INTERACT);
+                this.playSound(SoundEvents.SNOW_BREAK, this.getSoundVolume(), this.getVoicePitch());
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
         InteractionResult interactionresult = itemstack.interactLivingEntity(player, this, hand);
         if (interactionresult != InteractionResult.SUCCESS && isTame() && isOwnedBy(player) && !isFood(itemstack)){

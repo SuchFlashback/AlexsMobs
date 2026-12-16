@@ -160,6 +160,7 @@ public class ModelManedWolf extends AdvancedEntityModel<EntityManedWolf> {
         float runProgress = 5F * 2F * Math.min(limbSwingAmount, 0.5F);
         float danceProgress = entity.prevDanceProgress + (entity.danceProgress - entity.prevDanceProgress) * partialTick;
         float shakeProgress = entity.prevShakeProgress + (entity.shakeProgress - entity.prevShakeProgress) * partialTick;
+        float sitProgress = entity.prevSitProgress + (entity.sitProgress - entity.prevSitProgress) * partialTick;
         float earPitch = entity.prevEarPitch + (entity.getEarPitch() - entity.prevEarPitch) * partialTick;
         float earYaw = entity.prevEarYaw + (entity.getEarYaw() - entity.prevEarYaw) * partialTick;
         this.left_ear_pivot.rotateAngleX += earPitch * Mth.DEG_TO_RAD;
@@ -168,6 +169,38 @@ public class ModelManedWolf extends AdvancedEntityModel<EntityManedWolf> {
         this.right_ear_pivot.rotateAngleY -= earYaw * Mth.DEG_TO_RAD;
         this.head.rotateAngleY += netHeadYaw * 0.5F * Mth.DEG_TO_RAD;
 
+        // Comunidad: dos posturas de descanso, como los de verdad (fotos de Wikimedia Commons, 16/12), probadas con
+        // test-server/scripts/pose_aguara.py. Tumbado alerta: tripa en el suelo, manos hacia delante, patas traseras
+        // dobladas a un lado y la cola rodeándolas, cuello alto. Enroscado: patas recogidas, cuello vuelto hacia la
+        // cadera y la cola por encima. Lo enroscado se suma como diferencia sobre lo tumbado.
+        float curlProgress = Math.min(sitProgress, entity.prevCurlProgress + (entity.curlProgress - entity.prevCurlProgress) * partialTick);
+        progressRotationPrev(body, sitProgress, 0, 0, Maths.rad(-10), 5f);
+        progressPositionPrev(body, sitProgress, 0, 12, 0, 5f);
+        progressRotationPrev(left_arm, sitProgress, Maths.rad(-88), Maths.rad(-4), Maths.rad(10), 5f);
+        progressRotationPrev(right_arm, sitProgress, Maths.rad(-88), Maths.rad(4), Maths.rad(10), 5f);
+        progressPositionPrev(left_arm, sitProgress, 0, -1.8F, 1, 5f);
+        progressPositionPrev(right_arm, sitProgress, 0, -1.8F, 1, 5f);
+        progressRotationPrev(left_leg, sitProgress, Maths.rad(-90), Maths.rad(-30), Maths.rad(10), 5f);
+        progressRotationPrev(right_leg, sitProgress, Maths.rad(-90), Maths.rad(-22), Maths.rad(10), 5f);
+        progressPositionPrev(left_leg, sitProgress, -1.5F, -0.5F, -1, 5f);
+        progressPositionPrev(right_leg, sitProgress, -1.0F, -0.5F, -1, 5f);
+        progressRotationPrev(tail, sitProgress, Maths.rad(88), Maths.rad(115), 0, 5f);
+        progressRotationPrev(neck, sitProgress, Maths.rad(-6), 0, Maths.rad(10), 5f);
+        progressRotationPrev(head, sitProgress, Maths.rad(6), 0, 0, 5f);
+        // enroscado - tumbado
+        progressRotationPrev(body, curlProgress, 0, 0, Maths.rad(10), 5f);
+        progressRotationPrev(left_arm, curlProgress, Maths.rad(178), Maths.rad(4), Maths.rad(-10), 5f);
+        progressRotationPrev(right_arm, curlProgress, Maths.rad(178), Maths.rad(-4), Maths.rad(-10), 5f);
+        progressPositionPrev(left_arm, curlProgress, 0, 0.8F, -1, 5f);
+        progressPositionPrev(right_arm, curlProgress, 0, 0.8F, -1, 5f);
+        progressRotationPrev(left_leg, curlProgress, 0, Maths.rad(30), Maths.rad(-10), 5f);
+        progressRotationPrev(right_leg, curlProgress, 0, Maths.rad(22), Maths.rad(-10), 5f);
+        progressPositionPrev(left_leg, curlProgress, 1.5F, -0.5F, 1, 5f);
+        progressPositionPrev(right_leg, curlProgress, 1.0F, -0.5F, 1, 5f);
+        progressRotationPrev(tail, curlProgress, Maths.rad(2), Maths.rad(35), 0, 5f);
+        progressRotationPrev(neck, curlProgress, Maths.rad(42), Maths.rad(-150), Maths.rad(-10), 5f);
+        progressPositionPrev(neck, curlProgress, 0, 1, 0, 5f);
+        progressRotationPrev(head, curlProgress, Maths.rad(-20), 0, 0, 5f);
         progressRotationPrev(tail, runProgress, Maths.rad(35), 0, 0, 5f);
         progressRotationPrev(neck, runProgress, Maths.rad(40), 0, 0, 5f);
         progressRotationPrev(head, runProgress, Maths.rad(-40), 0, 0, 5f);
@@ -208,8 +241,9 @@ public class ModelManedWolf extends AdvancedEntityModel<EntityManedWolf> {
         this.right_arm.rotationPointZ -= -f2 + 0.25F * f1;
         this.left_arm.rotationPointZ -= -f2 + 0.25F * f1;
         this.flap(tail, idleSpeed, idleDegree * 0.2F, false, 1F, 0, ageInTicks, 1);
-        this.walk(head, idleSpeed, idleDegree * 0.2F, true, 2F, 0, ageInTicks, 1);
-        this.walk(neck, idleSpeed, idleDegree * 0.2F, false, 2F, 0, ageInTicks, 1);
+        // dormido, el cuello y la cabeza no se mecen
+        this.walk(head, idleSpeed, idleDegree * 0.2F, true, 2F, 0, ageInTicks, 1 - curlProgress * 0.2F);
+        this.walk(neck, idleSpeed, idleDegree * 0.2F, false, 2F, 0, ageInTicks, 1 - curlProgress * 0.2F);
         this.walk(right_leg, walkSpeed, walkDegree * 1.1F, true, -1F, 0F, limbSwing, limbSwingAmount);
         this.walk(left_leg, walkSpeed, walkDegree * 1.1F, false, -1F, 0F, limbSwing, limbSwingAmount);
         this.bob(body, walkSpeed, walkDegree, true, limbSwing, limbSwingAmount);
@@ -219,7 +253,7 @@ public class ModelManedWolf extends AdvancedEntityModel<EntityManedWolf> {
         this.walk(left_arm, walkSpeed, walkDegree * -1.1F, true, 0F, 0F, limbSwing, limbSwingAmount);
         this.walk(neck, walkSpeed, walkDegree * 0.2F, false, -1F, 0, limbSwing, limbSwingAmount);
         this.walk(head, walkSpeed, walkDegree * 0.2F, true, -1F, 0, limbSwing, limbSwingAmount);
-        if(danceProgress <= 0){
+        if(danceProgress <= 0 && curlProgress <= 0){
             this.faceTarget(netHeadYaw, headPitch, 1.0F, neck, head);
         }
 

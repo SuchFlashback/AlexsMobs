@@ -10,6 +10,9 @@ import net.minecraft.resources.ResourceLocation;
 public class RenderManedWolf extends MobRenderer<EntityManedWolf, ModelManedWolf> {
     private static final ResourceLocation TEXTURE = ResourceLocation.parse("alexsmobs:textures/entity/maned_wolf.png");
     private static final ResourceLocation TEXTURE_ENDER = ResourceLocation.parse("alexsmobs:textures/entity/maned_wolf_ender.png");
+    // Comunidad: con los ojos cerrados mientras duerme enroscado
+    private static final ResourceLocation TEXTURE_SLEEPING = ResourceLocation.parse("alexsmobs:textures/entity/maned_wolf_sleeping.png");
+    private static final ResourceLocation TEXTURE_ENDER_SLEEPING = ResourceLocation.parse("alexsmobs:textures/entity/maned_wolf_ender_sleeping.png");
 
     public RenderManedWolf(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new ModelManedWolf(), 0.45F);
@@ -21,6 +24,9 @@ public class RenderManedWolf extends MobRenderer<EntityManedWolf, ModelManedWolf
 
 
     public ResourceLocation getTextureLocation(EntityManedWolf entity) {
+        if (entity.isCurled()) {
+            return entity.isEnder() ? TEXTURE_ENDER_SLEEPING : TEXTURE_SLEEPING;
+        }
         return entity.isEnder() ? TEXTURE_ENDER : TEXTURE;
     }
 }

@@ -125,6 +125,7 @@ public class AMTagRegistry {
     public static final TagKey<Item> LEAFCUTTER_ANT_FOODSTUFFS = registerItemTag("leafcutter_ant_foodstuffs");
     public static final TagKey<Item> MANED_WOLF_BREEDABLES = registerItemTag("maned_wolf_breedables");
     public static final TagKey<Item> MANED_WOLF_STENCH_FOODS = registerItemTag("maned_wolf_stench_foods");
+    public static final TagKey<Item> MANED_WOLF_TAMEABLES = registerItemTag("maned_wolf_tameables");
     public static final TagKey<Item> MANTIS_SHRIMP_BREEDABLES = registerItemTag("mantis_shrimp_breedables");
     public static final TagKey<Item> MANTIS_SHRIMP_TAMEABLES = registerItemTag("mantis_shrimp_tameables");
     public static final TagKey<Item> MIMIC_OCTOPUS_BREEDABLES = registerItemTag("mimic_octopus_breedables");

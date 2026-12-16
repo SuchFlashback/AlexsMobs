@@ -1,0 +1,10 @@
+{
+  "__comment": "Comunidad: domestica al aguará guazú (como la lobeira, Solanum lycocarpum); domesticado, también le da la peste",
+  "replace": false,
+  "values": [
+    {
+      "id": "farmersdelight:tomato",
+      "required": false
+    }
+  ]
+}
